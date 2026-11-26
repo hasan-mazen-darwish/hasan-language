@@ -232,6 +232,122 @@ void string_operation_print(ParserNode operation_node,
                                       current_branches_number + 1);
 }
 
+// Strings debugger:
+
+static void boolean_operation_print(ParserNode operation_node,
+                                    int current_branches_number);
+
+static void print_boolean_variable(ParserNode node,
+                                   int initial_branches_number) {
+  char text[1025];
+  snprintf(text, 1025,
+           COLORS_YELLOW_BOLD
+           "Defining a boolean variable named " COLORS_RED_BOLD
+           "\"%s\"" COLORS_YELLOW_BOLD
+           ". The value attached to it is:" COLORS_RESET,
+           node.content.booleanVariable.identifier);
+  int branches_number = initial_branches_number;
+  dt_add_branch(tree, branches_number, text);
+
+  char *debug_text = "(No text defined for this node)";
+  ParserNode cn = *node.content.booleanVariable.value; // cn = curent node
+
+  switch (cn.type) {
+  case NODE_TRUE_VALUE:
+    debug_text = COLORS_YELLOW_BOLD "A value of " COLORS_RED_BOLD
+                                    "true" COLORS_YELLOW_BOLD "." COLORS_RESET;
+    branches_number++;
+    break;
+  case NODE_FALSE_VALUE:
+    debug_text = COLORS_YELLOW_BOLD "A value of " COLORS_RED_BOLD
+                                    "false" COLORS_YELLOW_BOLD "." COLORS_RESET;
+    branches_number++;
+    break;
+  case NODE_BOOLEAN_VARIABLE:
+    branches_number++;
+    print_boolean_variable(cn, branches_number);
+    break;
+  case NODE_OPERATION:
+    boolean_operation_print(cn, branches_number);
+    break;
+  default:
+    break;
+  }
+  snprintf(text, 1025, COLORS_YELLOW_BOLD "%s" COLORS_RESET, debug_text);
+  dt_add_branch(tree, branches_number, text);
+}
+
+static void boolean_operation_print_switch_logic(ParserNode n,
+                                                 int current_branches_number) {
+  char text[1025];
+  switch (n.type) {
+  case NODE_BOOLEAN_VARIABLE:
+    print_boolean_variable(n, current_branches_number);
+    break;
+  case NODE_TRUE_VALUE:
+    snprintf(text, 1025, "%s" COLORS_RESET,
+             COLORS_YELLOW_BOLD "A value of " COLORS_RED_BOLD
+                                "true" COLORS_YELLOW_BOLD "." COLORS_RESET);
+    dt_add_branch(tree, current_branches_number, text);
+    break;
+  case NODE_FALSE_VALUE:
+    snprintf(text, 1025, "%s" COLORS_RESET,
+             COLORS_YELLOW_BOLD "A value of " COLORS_RED_BOLD
+                                "false" COLORS_YELLOW_BOLD "." COLORS_RESET);
+    dt_add_branch(tree, current_branches_number, text);
+    break;
+  case NODE_SINGLE_OPERATION:
+  case NODE_OPERATION:
+    boolean_operation_print(n, current_branches_number);
+    break;
+  default:
+    snprintf(text, 1025,
+             COLORS_YELLOW_BOLD
+             "Unknown node type given! (not listed)" COLORS_RESET);
+    dt_add_branch(tree, current_branches_number, text);
+    break;
+  }
+}
+
+void boolean_operation_print(ParserNode operation_node,
+                             int current_branches_number) {
+  char *operation =
+      operation_node.content.operation.type == PARSER_OPERATION_AND
+          ? "and"
+          : (operation_node.content.operation.type == PARSER_OPERATION_OR
+                 ? "or"
+                 : "not");
+  char text[1025];
+  if (operation_node.type == NODE_SINGLE_OPERATION) {
+    snprintf(text, 1025,
+             COLORS_YELLOW_BOLD "A " COLORS_RED_BOLD "%s" COLORS_YELLOW_BOLD
+                                " operation, it's expression is:" COLORS_RESET,
+             operation);
+    dt_add_branch(tree, current_branches_number + 1, text);
+    boolean_operation_print_switch_logic(
+        *operation_node.content.single_operation.node,
+        current_branches_number + 2);
+  }
+
+  else {
+    snprintf(text, 1025,
+             COLORS_YELLOW_BOLD
+             "A " COLORS_RED_BOLD "%s" COLORS_YELLOW_BOLD
+             " operation, it's left side expression is:" COLORS_RESET,
+             operation);
+    dt_add_branch(tree, current_branches_number + 1, text);
+    boolean_operation_print_switch_logic(
+        *operation_node.content.operation.node1, current_branches_number + 2);
+
+    snprintf(text, 1025,
+             COLORS_YELLOW_BOLD
+             "And it's right side expression is:" COLORS_RESET);
+    dt_add_branch(tree, current_branches_number + 1, text);
+    boolean_operation_print_switch_logic(
+        *operation_node.content.operation.node2, current_branches_number + 2);
+  }
+}
+
 void parser_debug(Parser *parser) {
   tree = malloc(sizeof(DebugTree));
   if (tree == NULL) {
@@ -255,17 +371,8 @@ void parser_debug(Parser *parser) {
       break;
 
     case NODE_BOOLEAN_VARIABLE:
-      snprintf(text, 1025,
-               COLORS_YELLOW_BOLD
-               "Defining a truth (boolean) variable named " COLORS_RED_BOLD
-               "%s" COLORS_YELLOW_BOLD " with the value " COLORS_RED_BOLD
-               "%s" COLORS_YELLOW_BOLD "." COLORS_RESET,
-               node.content.booleanVariable.identifier,
-               // TODO: change this temporary glue
-               node.content.booleanVariable.value->content.boolean <= 0
-                   ? "false"
-                   : "true");
-      dt_add_branch(tree, 0, text);
+      print_boolean_variable(node, 0);
+      dt_add_branch(tree, 0, "\n");
       break;
 
     case NODE_NUMBER_VALUE:
@@ -291,6 +398,18 @@ void parser_debug(Parser *parser) {
     case NODE_OPERATION:
       snprintf(text, 1025,
                "An operation got detected! (still debugging not handled)");
+      dt_add_branch(tree, 0, text);
+      break;
+
+    case NODE_SINGLE_OPERATION:
+      snprintf(
+          text, 1025,
+          "A single operation got detected! (still debugging not handled)");
+      dt_add_branch(tree, 0, text);
+      break;
+
+    default:
+      snprintf(text, 1025, "Unheld.");
       dt_add_branch(tree, 0, text);
       break;
     }
