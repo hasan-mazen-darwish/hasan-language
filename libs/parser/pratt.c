@@ -367,3 +367,111 @@ ParserNode pratt_parsing_strings(Token *cursor) {
                        &string_nud_error_function, &string_led_error_function,
                        &string_bp_error_function);
 }
+
+// Booleans pratt parser:
+// --- Error Functions ---
+void boolean_nud_error_function(Token token) {
+  printf("Error parsing the source code: Unexpected token "
+         "\"%s\" at %zu:%zu.\n",
+         token.lexeme, token.line, token.start);
+}
+
+void boolean_led_error_function(Token token) {
+  printf("Error parsing the source code: Expected a truth (boolean) operation "
+         "at %zu:%zu, "
+         "found \"%s\".\n",
+         token.line, token.start, token.lexeme);
+}
+
+void boolean_bp_error_function(Token token) {
+  printf("Error parsing the source code: Unexpected token \"%s\" at %zu:%zu.\n",
+         token.lexeme, token.line, token.start);
+}
+
+// --- Nudders ---
+ParserNode b_boolean_nudder(Token token) {
+  if (token.type == KEYWORD_TRUE)
+    return (ParserNode){NODE_TRUE_VALUE, {.boolean = 1}};
+  else
+    return (ParserNode){NODE_FALSE_VALUE, {.boolean = 0}};
+}
+
+ParserNode b_boolean_variable_nudder(Token token) {
+  return (ParserNode){NODE_BOOLEAN_VARIABLE,
+                      {.booleanVariable = {token.lexeme, NULL}}};
+}
+
+ParserNode b_boolean_not_nudder(Token token) {
+  ParserNode *n = malloc(sizeof(ParserNode));
+  if (n == NULL) {
+    printf("Error allocating new memory for the NOT operation!\n");
+    exit(1);
+  }
+  *n = expr(10);
+
+  return (ParserNode){NODE_SINGLE_OPERATION,
+                      {.single_operation = {PARSER_OPERATION_NOT, n}}};
+}
+
+// --- Ledders ---
+ParserNode b_operation_ledder(ParserNode left, ParserNode right, Token token) {
+  ParserNode *l = malloc(sizeof(ParserNode));
+  if (l == NULL) {
+    printf("Error allocating memory for the left side of the boolean "
+           "operation!\n");
+    exit(1);
+  }
+  *l = left;
+
+  ParserNode *r = malloc(sizeof(ParserNode));
+  if (r == NULL) {
+    printf("Error allocating memory for the left side of the boolean "
+           "operation!\n");
+    exit(1);
+  }
+  *r = right;
+
+  ParserOperation operation =
+      token.type == OPERATION_AND ? PARSER_OPERATION_AND : PARSER_OPERATION_OR;
+  return (ParserNode){NODE_OPERATION, {.operation = {operation, l, r}}};
+}
+
+// --- Main Function ---
+ParserNode pratt_parsing_booleans(Token *cursor) {
+  int parameters_number = 8;
+  PrattParameter *parameters =
+      malloc(parameters_number * sizeof(PrattParameter));
+  if (parameters == NULL) {
+    printf("Error allocating memory for the parameters of the pratt parser of "
+           "the strings!\n");
+    exit(1);
+  }
+
+  // String values
+  parameters[0] = (PrattParameter){PRATT_PARAMETER_TYPE_ALLOWED, KEYWORD_TRUE,
+                                   &b_boolean_nudder, NULL, 0};
+  parameters[1] = (PrattParameter){PRATT_PARAMETER_TYPE_ALLOWED, KEYWORD_FALSE,
+                                   &b_boolean_nudder, NULL, 0};
+  parameters[2] =
+      (PrattParameter){PRATT_PARAMETER_TYPE_ALLOWED, VARIABLE_BOOLEAN,
+                       &b_boolean_variable_nudder, NULL, 0};
+
+  // Brackets
+  parameters[3] = (PrattParameter){PRATT_PARAMETER_TYPE_EXPRESSION_STARTER,
+                                   SYMBOL_LEFT_PARENTHESIS, NULL, NULL, 0};
+  parameters[4] = (PrattParameter){PRATT_PARAMETER_TYPE_TERMINATOR,
+                                   SYMBOL_RIGHT_PARENTHESIS, NULL, NULL, 0};
+
+  // Addition operation
+  parameters[5] =
+      (PrattParameter){PRATT_PARAMETER_TYPE_OPERATION, OPERATION_AND, NULL,
+                       &b_operation_ledder, 10};
+  parameters[6] = (PrattParameter){PRATT_PARAMETER_TYPE_OPERATION, OPERATION_OR,
+                                   NULL, &b_operation_ledder, 10};
+  parameters[7] = (PrattParameter){PRATT_PARAMETER_TYPE_OPERATION, SYMBOL_NOT,
+                                   NULL, &b_operation_ledder, 10};
+
+  return pratt_parsing(cursor, parameters, parameters_number,
+                       &string_nud_error_function, &string_led_error_function,
+                       &string_bp_error_function);
+}

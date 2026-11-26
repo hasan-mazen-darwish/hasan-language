@@ -17,13 +17,17 @@ typedef enum {
   NODE_TRUE_VALUE,
   NODE_FALSE_VALUE,
   NODE_OPERATION,
+  NODE_SINGLE_OPERATION
 } ParserNodeTypes;
 
 typedef enum {
   PARSER_OPERATION_ADDITION,
   PARSER_OPERATION_SUBTRACTION,
   PARSER_OPERATION_MULTIPLICATION,
-  PARSER_OPERATION_DIVISION
+  PARSER_OPERATION_DIVISION,
+  PARSER_OPERATION_AND,
+  PARSER_OPERATION_OR,
+  PARSER_OPERATION_NOT
 } ParserOperation;
 
 //
@@ -59,6 +63,11 @@ struct ParserNode {
       ParserNode *node1;
       ParserNode *node2;
     } operation;
+
+    struct single_operation {
+      ParserOperation type;
+      ParserNode *node;
+    } single_operation;
   } content;
 };
 
