@@ -468,8 +468,8 @@ ParserNode pratt_parsing_booleans(Token *cursor) {
                        &b_operation_ledder, 10};
   parameters[6] = (PrattParameter){PRATT_PARAMETER_TYPE_OPERATION, OPERATION_OR,
                                    NULL, &b_operation_ledder, 10};
-  parameters[7] = (PrattParameter){PRATT_PARAMETER_TYPE_OPERATION, SYMBOL_NOT,
-                                   NULL, &b_operation_ledder, 10};
+  parameters[7] = (PrattParameter){PRATT_PARAMETER_TYPE_UNARY, SYMBOL_NOT,
+                                   &b_boolean_not_nudder, NULL, 10};
 
   return pratt_parsing(cursor, parameters, parameters_number,
                        &string_nud_error_function, &string_led_error_function,
