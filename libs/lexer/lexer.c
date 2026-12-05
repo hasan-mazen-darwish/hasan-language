@@ -55,6 +55,8 @@ static TokensTypes classify_token(char **lexeme) {
     add_keyword("{", SYMBOL_LEFT_CURLY_BRACKET);
     add_keyword("}", SYMBOL_RIGHT_CURLY_BRACKET);
     add_keyword("!", SYMBOL_NOT);
+    add_keyword("?", SYMBOL_QUESTION_MARK);
+    add_keyword(":", SYMBOL_DOUBLE_POINTS);
     add_keyword("\"", SYMBOL_DOUBLE_QUOTES);
     add_keyword("//", COMMENT);
     add_keyword("==", OPERATION_IS_EQUALS);

@@ -60,6 +60,10 @@ static char *getTokenText(TokensTypes type) {
     return "SYMBOL_RIGHT_CURLY_BRACKET";
   case SYMBOL_DOUBLE_QUOTES:
     return "SYMBOL_DOUBLE_QUOTES";
+  case SYMBOL_QUESTION_MARK:
+    return "SYMBOL_QUESTION_MARK";
+  case SYMBOL_DOUBLE_POINTS:
+    return "SYMBOL_DOUBLE_POINTS";
 
     // Multi-symbols operations
   case OPERATION_IS_EQUALS:
