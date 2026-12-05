@@ -1,2 +1,4 @@
 truth initial
 truth smth = true && false && !(true || false)
+
+number initial_config = 123456789009876543211234567890

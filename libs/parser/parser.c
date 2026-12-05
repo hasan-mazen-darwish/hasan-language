@@ -1,13 +1,8 @@
 #define _GNU_SOURCE
 #include "./parser.h"
+#include "./pratt.h"
 #include <stdlib.h>
 #include <string.h>
-
-#include <locale.h>
-#ifdef __APPLE__
-#include <xlocale.h>
-#endif
-#include "./pratt.h"
 
 Parser parser_new(Lexer *lexer) {
   Parser parser = {.lexer = lexer,
@@ -307,7 +302,7 @@ Parser *parser_parse(Parser *parser) {
           break;
 
         default:
-          printf("Fatal error parsing the source code: unknown variable \"%s\" "
+          printf("Error parsing the source code: unknown variable \"%s\" "
                  "type at %zu:%zu.\n",
                  varName, cursor->line, cursor->start);
           parser_clean(parser);

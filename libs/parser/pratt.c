@@ -1,18 +1,8 @@
 #define _GNU_SOURCE
 #include "./pratt.h"
+#include "../utils/strtod.h"
 #include "parser.h"
-#include <bits/types/locale_t.h>
-#include <locale.h>
 #include <stdlib.h>
-#ifdef __APPLE__
-#include <xlocale.h>
-#endif
-
-// Helper functions - Numbers
-static double my_strtod(const char *text) {
-  locale_t c_locale = newlocale(LC_ALL_MASK, "C", (locale_t)0);
-  return strtod_l(text, NULL, c_locale);
-}
 
 Token *current_cursor = NULL;
 PrattParameter *current_parameters = NULL;
@@ -179,7 +169,8 @@ void number_bp_error_function(Token token) {
 
 // --- Nudders ---
 ParserNode n_number_nud(Token token) {
-  return (ParserNode){NODE_NUMBER_VALUE, {.number = my_strtod(token.lexeme)}};
+  double num = string_to_number(token.lexeme);
+  return (ParserNode){NODE_NUMBER_VALUE, {.number = num}};
 }
 
 ParserNode n_number_variable_nud(Token token) {
