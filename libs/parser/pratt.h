@@ -33,5 +33,10 @@ ParserNode pratt_parsing(Token *cursor, PrattParameter *parameters,
                          ErrorFunction nud_error_function,
                          ErrorFunction led_error_function,
                          ErrorFunction bp_error_func);
+ParserNode pratt_parsing_with_ternary(Token *cursor, PrattParameter *parameters,
+                                      int parameters_number,
+                                      ErrorFunction nud_error_function,
+                                      ErrorFunction led_error_function,
+                                      ErrorFunction bp_error_func);
 
 #endif // !_PRATT_PARSING_H

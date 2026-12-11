@@ -3,6 +3,7 @@
 #include "../utils/strtod.h"
 #include "parser.h"
 #include <stdlib.h>
+#include <string.h>
 
 Token *current_cursor = NULL;
 PrattParameter *current_parameters = NULL;
@@ -147,6 +148,107 @@ static ParserNode expr(int gbp) {
 }
 
 // Parsers:
+ParserNode ternary_operations_conditional_operation_led(ParserNode left,
+                                                        ParserNode right,
+                                                        Token token) {
+  ParserNode *l = malloc(sizeof(ParserNode));
+  if (l == NULL) {
+    printf("Error allocating memory for the left side of the operation %s !",
+           token.lexeme);
+    exit(1);
+  }
+  *l = left;
+
+  ParserNode *r = malloc(sizeof(ParserNode));
+  if (r == NULL) {
+    printf("Error allocating memory for the right side of the operation %s !",
+           token.lexeme);
+    exit(1);
+  }
+  *r = right;
+
+  ParserOperation type;
+  switch (token.type) {
+  case OPERATION_AND:
+    type = PARSER_OPERATION_AND;
+  case OPERATION_OR:
+    type = PARSER_OPERATION_OR;
+  case OPERATION_BITWISE_AND:
+    type = PARSER_OPERATION_BITWISE_AND;
+  case OPERATION_BITWISE_OR:
+    type = PARSER_OPERATION_BITWISE_OR;
+  case OPERATION_GREATER_THAN:
+    type = PARSER_OPERATION_GREATER;
+  case OPERATION_SMALLER_THAN:
+    type = PARSER_OPERATION_SMALLER;
+  case OPERATION_GREATER_OR_EQUALS_THAN:
+    type = PARSER_OPERATION_GREATER_OR_EQUALS;
+  case OPERATION_SMALLER_OR_EQUALS_THAN:
+    type = PARSER_OPERATION_SMALLER_OR_EQUALS;
+  case OPERATION_IS_EQUALS:
+    type = PARSER_OPERATION_EQUALS;
+  case OPERATION_ISNT_EQUALS:
+    type = PARSER_OPERATION_NOT_EQUALS;
+  default:
+    break;
+  }
+
+  return (ParserNode){NODE_OPERATION, {.operation = {type, l, r}}};
+}
+
+// Ternary general parser:
+// The minimal binding power must be 10 (for + and - and otherwise), and maximal
+// one is 100 (after that, ternary operations will be higher)
+ParserNode pratt_parsing_with_ternary(Token *cursor, PrattParameter *parameters,
+                                      int parameters_number,
+                                      ErrorFunction nud_error_function,
+                                      ErrorFunction led_error_function,
+                                      ErrorFunction bp_error_func) {
+  const int params_num = 11; // The number of the fixed parameters
+  PrattParameter
+      params[params_num]; // Parameters needed for the trinary operation
+
+  params[0] =
+      (PrattParameter){PRATT_PARAMETER_TYPE_OPERATION, OPERATION_GREATER_THAN,
+                       NULL, &ternary_operations_conditional_operation_led, 50};
+  params[0] = (PrattParameter){
+      PRATT_PARAMETER_TYPE_OPERATION, OPERATION_GREATER_OR_EQUALS_THAN, NULL,
+      &ternary_operations_conditional_operation_led, 50};
+  params[0] =
+      (PrattParameter){PRATT_PARAMETER_TYPE_OPERATION, OPERATION_SMALLER_THAN,
+                       NULL, &ternary_operations_conditional_operation_led, 50};
+  params[0] = (PrattParameter){
+      PRATT_PARAMETER_TYPE_OPERATION, OPERATION_SMALLER_OR_EQUALS_THAN, NULL,
+      &ternary_operations_conditional_operation_led, 50};
+  params[0] =
+      (PrattParameter){PRATT_PARAMETER_TYPE_OPERATION, OPERATION_IS_EQUALS,
+                       NULL, &ternary_operations_conditional_operation_led, 50};
+  params[0] =
+      (PrattParameter){PRATT_PARAMETER_TYPE_OPERATION, OPERATION_ISNT_EQUALS,
+                       NULL, &ternary_operations_conditional_operation_led, 50};
+  params[0] =
+      (PrattParameter){PRATT_PARAMETER_TYPE_OPERATION, OPERATION_AND, NULL,
+                       &ternary_operations_conditional_operation_led, 50};
+  params[0] =
+      (PrattParameter){PRATT_PARAMETER_TYPE_OPERATION, OPERATION_OR, NULL,
+                       &ternary_operations_conditional_operation_led, 50};
+
+  PrattParameter *total_params =
+      malloc((params_num + parameters_number) * sizeof(PrattParameter));
+  if (total_params == NULL) {
+    printf("Error allocating memory for the trinary pratt parser!\n");
+    exit(1);
+  }
+  memcpy(total_params, parameters, parameters_number * sizeof(PrattParameter));
+  memcpy(total_params, params, params_num * sizeof(PrattParameter));
+
+  ParserNode result =
+      pratt_parsing(cursor, parameters + params_num, parameters_number,
+                    nud_error_function, led_error_function, bp_error_func);
+
+  free(total_params);
+  return result;
+}
 
 // Numbers Pratt Parser:
 // --- Error Functions ---
