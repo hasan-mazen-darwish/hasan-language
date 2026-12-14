@@ -204,34 +204,40 @@ ParserNode pratt_parsing_with_ternary(Token *cursor, PrattParameter *parameters,
                                       ErrorFunction nud_error_function,
                                       ErrorFunction led_error_function,
                                       ErrorFunction bp_error_func) {
-  const int params_num = 11; // The number of the fixed parameters
+  const int params_num = 12; // The number of the fixed parameters
   PrattParameter
       params[params_num]; // Parameters needed for the trinary operation
 
   params[0] =
       (PrattParameter){PRATT_PARAMETER_TYPE_OPERATION, OPERATION_GREATER_THAN,
                        NULL, &ternary_operations_conditional_operation_led, 50};
-  params[0] = (PrattParameter){
+  params[1] = (PrattParameter){
       PRATT_PARAMETER_TYPE_OPERATION, OPERATION_GREATER_OR_EQUALS_THAN, NULL,
       &ternary_operations_conditional_operation_led, 50};
-  params[0] =
+  params[2] =
       (PrattParameter){PRATT_PARAMETER_TYPE_OPERATION, OPERATION_SMALLER_THAN,
                        NULL, &ternary_operations_conditional_operation_led, 50};
-  params[0] = (PrattParameter){
+  params[3] = (PrattParameter){
       PRATT_PARAMETER_TYPE_OPERATION, OPERATION_SMALLER_OR_EQUALS_THAN, NULL,
       &ternary_operations_conditional_operation_led, 50};
-  params[0] =
+  params[4] =
       (PrattParameter){PRATT_PARAMETER_TYPE_OPERATION, OPERATION_IS_EQUALS,
                        NULL, &ternary_operations_conditional_operation_led, 50};
-  params[0] =
+  params[5] =
       (PrattParameter){PRATT_PARAMETER_TYPE_OPERATION, OPERATION_ISNT_EQUALS,
                        NULL, &ternary_operations_conditional_operation_led, 50};
-  params[0] =
+  params[6] =
       (PrattParameter){PRATT_PARAMETER_TYPE_OPERATION, OPERATION_AND, NULL,
                        &ternary_operations_conditional_operation_led, 50};
-  params[0] =
+  params[7] =
       (PrattParameter){PRATT_PARAMETER_TYPE_OPERATION, OPERATION_OR, NULL,
                        &ternary_operations_conditional_operation_led, 50};
+  params[8] =
+      (PrattParameter){PRATT_PARAMETER_TYPE_OPERATION, OPERATION_BITWISE_AND,
+                       NULL, &ternary_operations_conditional_operation_led, 50};
+  params[9] =
+      (PrattParameter){PRATT_PARAMETER_TYPE_OPERATION, OPERATION_BITWISE_OR,
+                       NULL, &ternary_operations_conditional_operation_led, 50};
 
   PrattParameter *total_params =
       malloc((params_num + parameters_number) * sizeof(PrattParameter));
