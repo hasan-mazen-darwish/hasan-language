@@ -35,7 +35,8 @@ typedef enum {
   PARSER_OPERATION_GREATER,
   PARSER_OPERATION_SMALLER,
   PARSER_OPERATION_GREATER_OR_EQUALS,
-  PARSER_OPERATION_SMALLER_OR_EQUALS
+  PARSER_OPERATION_SMALLER_OR_EQUALS,
+  PARSER_OPERATION_TRINARY
 } ParserOperation;
 
 //
@@ -76,6 +77,13 @@ struct ParserNode {
       ParserOperation type;
       ParserNode *node;
     } single_operation;
+
+    struct trinary_operation {
+      ParserOperation type;
+      ParserNode *node1;
+      ParserNode *node2;
+      ParserNode *node3;
+    } trinary_operation;
   } content;
 };
 
